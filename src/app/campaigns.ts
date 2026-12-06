@@ -28,7 +28,7 @@ export const campaigns: CampaignPage[] = [
   {
     id: 'viernes', path: '/viernes', label: 'Los viernes', theme: 'Música y pista',
     headline: ['El viernes', 'se baila.'],
-    intro: 'La próxima fiesta está por confirmar. Mientras tanto, elige cuándo te gustaría venir y consulta una mesa.',
+    intro: 'Descubre nuestras fiestas temáticas y vive la sensualidad de la noche',
     cta: 'Consultar mesa para el viernes', alt: 'Escena de campaña de un grupo bailando entre luces magenta.', icon: 'music',
   },
 ];

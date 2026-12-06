@@ -133,7 +133,7 @@ test('Más información lleva a los ambientes y la ubicación tiene mapa y horar
   await discover.click();
   await expect(page).toHaveURL(/#ambientes$/);
   const visit = page.locator('#ubicacion');
-  await expect(visit).toContainText('Urb. San Miguel, calle Luis Medina 176, a la altura del hospital Augusto Hernández (espalda del grifo Repsol), a una cuadra del estadio Picasso Peralta');
+  await expect(visit).toContainText('Urb. San Miguel, calle Luis Medina 176 (esquina con Sérvulo Gutiérrez), a la altura del hospital Augusto Hernández (espalda del grifo Repsol), a una cuadra del estadio Picasso Peralta');
   await expect(visit.getByText('Atendemos a partir de las 10:00 pm', { exact: true })).toBeVisible();
   await expect(visit.getByRole('link', { name: 'Cómo llegar' })).toHaveAttribute('href', 'https://maps.app.goo.gl/f164Lj5xDvrFVZzM8');
   const map = visit.locator('iframe[title="Mapa de ubicación de PALATIUM"]');
