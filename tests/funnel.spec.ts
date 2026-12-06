@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, now, test } from './preview';
 
 const friday = '2030-04-05';
 const testEvent = {
@@ -11,14 +12,6 @@ const testEvent = {
   entry: 'Ingreso con entrada de prueba',
   image: '/media/hero-viernes.webp',
 };
-
-async function configure(page: Page, overrides: Record<string, unknown>) {
-  await page.route('**/config/palatium.json', async (route) => {
-    const response = await route.fetch();
-    const original = await response.json();
-    await route.fulfill({ response, json: { ...original, ...overrides } });
-  });
-}
 
 async function fillVisit(page: Page, people = 1, date = friday, time = '22:00') {
   await page.locator('#visit-date').fill(date);
@@ -40,7 +33,7 @@ async function message(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   // Thursday, April 4, 20:30 in Lima. It is already Friday in the browser's zone.
-  await page.clock.setFixedTime(new Date('2030-04-05T01:30:00Z'));
+  await page.clock.setFixedTime(now);
 });
 
 const campaigns = [
@@ -50,10 +43,10 @@ const campaigns = [
 ];
 
 for (const campaign of campaigns) {
-  test(`entrada directa, recarga y fotos en ${campaign.path}`, async ({ page }) => {
+  test(`entrada directa, recarga y fotos en ${campaign.path}`, async ({ page, configure }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await configure(page, { events: [] });
+    await configure({ events: [] });
     const response = await page.goto(campaign.path);
     expect(response?.status()).toBe(200);
     const headline = page.getByRole('heading', { level: 1 });
@@ -90,9 +83,9 @@ test('los enlaces de campaña mantienen los parámetros del anuncio', async ({ p
   expect(url.searchParams.get('utm_source')).toBe('facebook');
 });
 
-test('la carta y el mapa se activan con datos confirmados de configuración', async ({ page }) => {
+test('la carta y el mapa se activan con datos confirmados de configuración', async ({ page, configure }) => {
   const mapUrl = 'https://maps.example.test/palatium';
-  await configure(page, {
+  await configure({
     address: 'Dirección de prueba en Ica', mapUrl,
     menu: [
       { category: 'Piqueos', name: 'Piqueo de prueba', price: 24.5, confirmed: true },
@@ -200,8 +193,8 @@ test('la fecha y la hora mínimas corresponden a Lima', async ({ page }) => {
   expect(await message(page)).toMatch(/jueves/i);
 });
 
-test('una apertura que cruza medianoche usa la fecha real de llegada', async ({ page }) => {
-  await configure(page, { hours: [{ days: [0], opens: '20:00', closes: '03:00' }] });
+test('una apertura que cruza medianoche usa la fecha real de llegada', async ({ page, configure }) => {
+  await configure({ hours: [{ days: [0], opens: '20:00', closes: '03:00' }] });
   await page.goto('/');
   await fillVisit(page, 2, '2030-04-08', '04:00'); // Monday, after Sunday's closing time
   await review(page).click();
@@ -211,8 +204,8 @@ test('una apertura que cruza medianoche usa la fecha real de llegada', async ({ 
   expect(await message(page)).toMatch(/lunes/i);
 });
 
-test('viernes confirmado muestra el anuncio y precarga la fecha', async ({ page }) => {
-  await configure(page, { events: [testEvent] });
+test('viernes confirmado muestra el anuncio y precarga la fecha', async ({ page, configure }) => {
+  await configure({ events: [testEvent] });
   await page.goto('/viernes');
   await expect(page.getByText(testEvent.title, { exact: false }).first()).toBeVisible();
   await expect(page.getByText(testEvent.description, { exact: false }).first()).toBeVisible();
@@ -223,8 +216,8 @@ test('viernes confirmado muestra el anuncio y precarga la fecha', async ({ page 
   expect(await message(page)).toContain(testEvent.title);
 });
 
-test('un viernes vencido permite preparar otra visita', async ({ page }) => {
-  await configure(page, { events: [{ ...testEvent, date: '2030-03-29' }] });
+test('un viernes vencido permite preparar otra visita', async ({ page, configure }) => {
+  await configure({ events: [{ ...testEvent, date: '2030-03-29' }] });
   await page.goto('/viernes');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/El viernes\s+se baila/i, { useInnerText: true });
   await expect(page.getByText(testEvent.title)).toHaveCount(0);
@@ -233,8 +226,8 @@ test('un viernes vencido permite preparar otra visita', async ({ page }) => {
   expect(await message(page)).not.toContain(testEvent.title);
 });
 
-test('sin teléfono se puede copiar la consulta con los acentos', async ({ page, context }) => {
-  await configure(page, { phone: '' });
+test('sin teléfono se puede copiar la consulta con los acentos', async ({ page, configure, context }) => {
+  await configure({ phone: '' });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
   await fillVisit(page);

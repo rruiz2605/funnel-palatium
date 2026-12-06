@@ -4,7 +4,7 @@ Sitio de campañas para elegir fecha, hora, número de personas y ambiente antes
 
 ## Vista previa en Windows
 
-Desde PowerShell, con Node.js 22.12 o compatible con Angular 21 instalado:
+Con Node.js 22.12 o posterior, ejecuta estos comandos en PowerShell.
 
 ```powershell
 Set-Location -LiteralPath 'D:\Negocios\Disco\pagina-funnel-palatium'
@@ -15,10 +15,11 @@ En una copia nueva del proyecto, ejecuta `npm.cmd ci` en esa carpeta antes de in
 
 ## Datos del negocio
 
-Edita `public/config/palatium.json` y recarga la página. El navegador lee este archivo en cada visita. En una copia compilada, la misma configuración está en `dist/palatium/browser/config/palatium.json`.
+Edita `public/config/palatium.json` y recarga la página. El servidor local lee el archivo y entrega los datos vigentes en el HTML de cada visita. Los tres enlaces de campaña funcionan directamente y después de recargar.
 
 | Campo | Qué editar |
 | --- | --- |
+| `siteUrl` | Origen del dominio público, incluido `https://`. Al configurarlo se generan los enlaces canónicos, las imágenes de vista previa para redes y el mapa del sitio. Para la revisión local puede quedar en `null`. |
 | `phone` | Teléfono de WhatsApp. Está configurado como `51913921240`. Una cadena vacía habilita la copia del mensaje. |
 | `city`, `address`, `mapUrl` | Ciudad, dirección y enlace al mapa verificado. La dirección y el mapa pueden quedar en `null`. |
 | `usualDays`, `hoursText` | Días habituales (0 = domingo, 6 = sábado) y texto visible sobre la atención. |
@@ -33,10 +34,15 @@ Las fotos originales y el boceto se conservan en `material-palatium/`. Las imág
 
 ```powershell
 npm.cmd run build
-npm.cmd test -- --watch=false
+npm.cmd test
+npm.cmd run test:e2e
 ```
 
-La salida estática está en `dist/palatium/browser/`. Para repetir las pruebas de navegador, deja `npm.cmd start` activo y ejecuta `npm.cmd run test:e2e` en una segunda terminal del proyecto. Playwright usa Chrome instalado en Windows, o su propio Chromium si se instala con `npx.cmd playwright install chromium`. Los casos de agenda, mapa y productos confirmados se simulan dentro de las pruebas. La apertura de WhatsApp también se intercepta.
+La compilación comprueba los tipos, empaqueta el CSS y el TypeScript y genera tres documentos en `dist/palatium/browser/` (`index.html`, `box/index.html` y `viernes/index.html`). Cada documento contiene el titular, la carta, los ambientes, los datos del local y el formulario. El navegador usa JavaScript para preparar el mensaje, validar la solicitud y conservar la atribución del anuncio.
+
+En un alojamiento de archivos estáticos, vuelve a compilar y publicar al editar la configuración y al vencer una fiesta anunciada. El servidor que arranca con `npm.cmd start` calcula el evento vigente en cada petición usando la hora de Ica.
+
+Las pruebas de navegador arrancan servidores temporales con configuraciones independientes. Playwright usa Chrome instalado en Windows o su propio Chromium si se instala con `npx.cmd playwright install chromium`. Las pruebas comprueban el contenido con JavaScript desactivado, las rutas y los metadatos, y recorren la consulta en móvil y escritorio con WhatsApp simulado.
 
 ## Revisión del embudo
 

@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { campaignAt, campaignHref } from './campaigns';
 
 describe('Entradas de campaña', () => {

@@ -1,8 +1,8 @@
-import { campaigns } from '../campaigns';
+import { campaigns } from '../app/campaigns';
 import {
   endDate, formatDate, formatTime, isDate, isTime, limaNow, shiftDay, weekday,
   type Campaign, type Room, type VenueConfig, type VenueEvent,
-} from '../venue';
+} from '../app/venue';
 
 export interface Selection {
   room: Room;

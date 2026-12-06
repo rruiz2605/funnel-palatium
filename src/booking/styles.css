@@ -1,12 +1,11 @@
-:host { display: block; }
 .booking-wrap {
   background: #f3eade; color: #281e1a; padding: clamp(52px, 8vw, 108px) max(6vw, 20px);
   font-family: var(--sans, Arial, sans-serif); color-scheme: light;
 }
 .booking-layout { max-width: 1180px; margin-inline: auto; display: grid; gap: 32px; align-items: start; }
 .booking-intro { max-width: 27rem; }
-.eyebrow { display: flex; gap: 12px; align-items: center; margin: 0 0 17px; color: #795130; text-transform: uppercase; font-size: .69rem; font-weight: 700; letter-spacing: .17em; }
-.eyebrow span { width: 27px; height: 1px; background: #946a40; }
+.booking-intro .eyebrow { display: flex; gap: 12px; align-items: center; margin: 0 0 17px; color: #795130; text-transform: uppercase; font-size: .69rem; font-weight: 700; letter-spacing: .17em; }
+.booking-intro .eyebrow span { width: 27px; height: 1px; background: #946a40; }
 .booking-intro h2, .review-heading h3 { font-family: var(--serif, Georgia, serif); font-weight: 400; }
 .booking-intro h2 { margin: 0 0 14px; font-size: clamp(2.9rem, 5.2vw, 5.25rem); line-height: .99; letter-spacing: -.05em; }
 .booking-intro h2 em { color: #805131; font-weight: 400; }
@@ -14,16 +13,16 @@
 .visit-note { display: flex; align-items: start; gap: 10px; margin-top: 22px; color: #66544a; font-size: .85rem; line-height: 1.5; }
 .visit-note svg { flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.55; }
 .booking-panel { border: 1px solid #c5aea0; background: #fbf5eb; border-radius: 4px; padding: clamp(18px, 3.6vw, 38px); min-width: 0; }
-fieldset, legend { padding: 0; border: 0; margin: 0; }
-fieldset { min-width: 0; }
-legend, .field label, .message-label { display: block; margin: 0 0 8px; font-size: .88rem; font-weight: 650; }
+.booking-panel fieldset, .booking-panel legend { padding: 0; border: 0; margin: 0; }
+.booking-panel fieldset { min-width: 0; }
+.booking-panel legend, .field label, .message-label { display: block; margin: 0 0 8px; font-size: .88rem; font-weight: 650; }
 .room-options, .fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .room-choice { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 9px 12px; border: 1px solid #ad998b; background: #fffaf3; border-radius: 3px; font-size: .89rem; cursor: pointer; }
 .room-choice:has(:checked) { background: #f1e0cf; border-color: #805834; color: #4a2d1b; }
 .room-choice input { margin: 0; height: 17px; width: 17px; accent-color: #74472e; }
 .fields-grid { margin-top: 21px; }
 .field input { display: block; width: 100%; min-width: 0; appearance: none; min-height: 46px; padding: 9px 11px; border: 1px solid #ad998b; background: #fffaf3; border-radius: 3px; color: #281e1a; font: inherit; font-size: 1rem; }
-input[aria-invalid=true] { border-color: #962c36; }
+.field input[aria-invalid=true] { border-color: #962c36; }
 .field, .field input { box-sizing: border-box; }
 .field-note, .copy-status { margin: 8px 0 0; font-size: .8rem; color: #65544a; line-height: 1.45; }
 .people-field { margin-top: 18px; }
@@ -32,14 +31,14 @@ input[aria-invalid=true] { border-color: #962c36; }
 .action { display: inline-flex; width: 100%; min-height: 47px; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; border: 1px solid #36251f; border-radius: 3px; padding: 12px 18px; background: #36251f; color: #fff6e8; font: inherit; font-weight: 650; font-size: .89rem; cursor: pointer; text-decoration: none; box-sizing: border-box; }
 .action:hover { background: #563325; }
 .action span { font-size: 1.16rem; line-height: 1; }
-:where(input, button, a):focus-visible, .room-choice:has(input:focus-visible), #selection-title:focus-visible { outline: 3px solid #943d66; outline-offset: 3px; }
+.booking-wrap :where(input, button, a):focus-visible, .room-choice:has(input:focus-visible), #selection-title:focus-visible { outline: 3px solid #943d66; outline-offset: 3px; }
 .review-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
 .review-heading h3 { font-size: 2rem; margin: 0; }
 .edit { display: inline-block; border: 0; padding: 12px 0; min-height: 44px; background: transparent; font: inherit; font-size: .84rem; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; color: #603c27; }
-dl { margin: 18px 0; }
-dl > div { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid #decec0; font-size: .9rem; }
-dt { color: #6c584b; }
-dd { margin: 0; text-align: right; }
+.review-panel dl { margin: 18px 0; }
+.review-panel dl > div { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid #decec0; font-size: .9rem; }
+.review-panel dt { color: #6c584b; }
+.review-panel dd { margin: 0; text-align: right; }
 .prepared-message { white-space: pre-line; overflow-wrap: anywhere; margin: 0; font-size: .9rem; line-height: 1.55; color: #534035; }
 .exit-note { margin-top: 10px; }
 .copy-status:empty { display: none; }

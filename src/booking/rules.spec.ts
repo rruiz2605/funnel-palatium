@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentEvent, type VenueConfig, type VenueEvent } from '../venue';
+import { currentEvent, type VenueConfig, type VenueEvent } from '../app/venue';
 import { bookingErrors, inquiryMessage, whatsappLink, type Selection } from './rules';
 
 const config: VenueConfig = {

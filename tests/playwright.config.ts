@@ -13,7 +13,6 @@ export default defineConfig({
   workers: 2,
   timeout: 30_000,
   use: {
-    baseURL: process.env['PALATIUM_URL'] ?? 'http://localhost:4200',
     channel,
     locale: 'es-PE',
     // Check that the business applies Lima time even when the visitor is abroad.

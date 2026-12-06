@@ -21,6 +21,7 @@ export interface VenueEvent {
 }
 
 export interface VenueConfig {
+  siteUrl?: string | null;
   phone: string;
   city: string;
   address: string | null;
@@ -33,12 +34,6 @@ export interface VenueConfig {
   menu: { category: string; name: string; price: number | null; confirmed: boolean }[];
   menuNote: string;
   events: VenueEvent[];
-}
-
-export async function loadVenue(): Promise<VenueConfig> {
-  const response = await fetch('/config/palatium.json', { cache: 'no-cache' });
-  if (!response.ok) throw new Error('No se pudo cargar la configuración del local.');
-  return response.json();
 }
 
 const clock = new Intl.DateTimeFormat('sv-SE', {
