@@ -1,13 +1,8 @@
 import './styles.css';
-import './booking/styles.css';
 import { campaignAt, campaignHref } from './app/campaigns';
-import { currentEvent, track, type VenueConfig } from './app/venue';
-import { mountBooking } from './booking/controller';
+import { track } from './app/venue';
 
 const campaign = campaignAt(location.pathname);
-const config: VenueConfig = JSON.parse(document.getElementById('venue-data')!.textContent!);
-const event = campaign.id === 'viernes' ? currentEvent(config) : null;
-const booking = mountBooking(config, campaign.id, event);
 track('visit', campaign.id);
 
 for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-campaign-link]')) {
@@ -32,11 +27,9 @@ document.addEventListener('keydown', event => {
     menuButton.focus();
   }
 });
-for (const link of document.querySelectorAll<HTMLElement>('[data-booking-start]')) {
+for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]')) {
   link.addEventListener('click', () => {
-    setMenu(false);
-    const room = link.dataset['room'];
-    if (room === 'salon' || room === 'box') booking.chooseRoom(room);
-    else booking.begin();
+    track('booking_start', campaign.id);
+    track('whatsapp_click', campaign.id);
   });
 }

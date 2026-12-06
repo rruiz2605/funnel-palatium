@@ -6,11 +6,6 @@ export function escapeHtml(value: string | number): string {
   return String(value).replace(/[&<>"']/g, character => entities[character]);
 }
 
-// An HTML parser treats a literal closing script tag as markup even in JSON.
-export function scriptJson(value: unknown): string {
-  return JSON.stringify(value).replace(/</g, '\\u003c');
-}
-
 export function httpUrl(value?: string | null, base?: string): URL | null {
   if (!value) return null;
   try {

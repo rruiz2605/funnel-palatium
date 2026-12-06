@@ -17,7 +17,7 @@ export const campaigns: CampaignPage[] = [
     id: 'barra', path: '/', label: 'La barra', theme: 'Copas, música y baile',
     headline: ['Nos vemos', 'en la barra.'],
     intro: 'Ven por una copa, comparte un piqueo y, cuando suene tu canción, sal a bailar.',
-    cta: 'Elegir mi mesa', alt: 'Retrato de campaña de una mujer conversando junto al neón rosa de la barra.', icon: 'glass',
+    cta: 'Realizar una reserva', alt: 'Retrato de campaña de una mujer conversando junto al neón rosa de la barra.', icon: 'glass',
   },
   {
     id: 'box', path: '/box', label: 'El box privado', theme: 'Un brindis entre cuatro',

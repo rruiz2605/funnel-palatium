@@ -24,7 +24,7 @@ test('cada entrada entrega contenido y metadatos propios con JavaScript desactiv
     await expect(page.locator('#ambientes h2')).toBeVisible();
     await expect(page.locator('#carta h2')).toBeVisible();
     await expect(page.locator('#ubicacion h2')).toBeVisible();
-    await expect(page.locator('label[for=visit-date]')).toBeVisible();
+    await expect(page.locator('#solicitud a[data-whatsapp]')).toBeVisible();
     const links = await page.locator('.campaign-nav a').evaluateAll(nodes =>
       nodes.map(node => new URL((node as HTMLAnchorElement).href).pathname));
     expect(links.sort()).toEqual(['/', '/box', '/viernes']);
@@ -47,13 +47,13 @@ test('el contenido comercial vigente se lee en el HTML de la fiesta', async ({ p
   await page.goto('/viernes');
   await expect(page.locator('h1')).toHaveText(event.title);
   await expect(page.locator('.hero-desc')).toHaveText(event.description);
-  await expect(page.locator('#visit-date')).toHaveValue(event.date);
+  await expect(page.locator('.event-date time')).toHaveAttribute('datetime', event.date);
   await expect(page.locator('#carta')).toContainText('Piqueo de la casa');
   await expect(page.locator('#carta')).toContainText(/S\/\s*24[.,]5/);
   await configure({ events: [{ ...event, date: '2030-03-29' }] });
   await page.reload();
   await expect(page.locator('h1')).not.toHaveText(event.title);
-  await expect(page.locator('#visit-date')).toHaveValue('');
+  await expect(page.locator('.event-date')).toHaveCount(0);
 });
 
 test('el rastreador descubre las tres rutas y recibe 404 para una desconocida', async ({ request }) => {

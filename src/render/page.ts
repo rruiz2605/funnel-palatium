@@ -1,7 +1,7 @@
 import { campaigns, type CampaignPage } from '../app/campaigns';
 import { currentEvent, formatDate, type VenueConfig, type VenueEvent } from '../app/venue';
-import { renderBooking } from '../booking/view';
-import { escapeHtml as h, httpUrl, scriptJson } from './html';
+import { renderBooking, reservationButton, reservationUrl } from '../booking/view';
+import { escapeHtml as h, httpUrl } from './html';
 import { icon, type IconName } from './icon';
 
 export { campaigns };
@@ -17,7 +17,6 @@ const categoryIcons = new Map<string, IconName>([
 const soles = new Intl.NumberFormat('es-PE', {
   style: 'currency', currency: 'PEN', maximumFractionDigits: 2, minimumFractionDigits: 0,
 });
-const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 function brand(size: number): string {
   return `<a class="brand" data-campaign-link href="/">
@@ -35,7 +34,7 @@ function header(): string {
   <div class="wrap masthead-inner">
     ${brand(43)}
     <nav class="desktop-nav" aria-label="Navegación principal">${links}</nav>
-    <a class="header-plan" href="#solicitud" data-booking-start>Consultar mesa ${icon('diagonal')}</a>
+    <a class="header-plan" href="#solicitud">Consultar mesa ${icon('diagonal')}</a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú">${icon('menu', 'icon-menu')}${icon('close', 'icon-close')}</button>
   </div>
   <nav id="menu-movil" class="mobile-nav" aria-label="Navegación móvil" hidden>
@@ -57,7 +56,7 @@ function eventDate(party: VenueEvent): string {
   return `<time datetime="${h(party.date)}">${h(formatDate(party.date))}</time> · ${h(party.starts)} – ${h(party.ends)}`;
 }
 
-function hero(page: CampaignPage, party: VenueEvent | null, image: string): string {
+function hero(page: CampaignPage, party: VenueEvent | null, image: string, bookingUrl: string | null): string {
   const pageNumber = String(campaigns.findIndex(item => item.id === page.id) + 1).padStart(2, '0');
   const count = String(campaigns.length).padStart(2, '0');
   const heading = party
@@ -75,10 +74,10 @@ function hero(page: CampaignPage, party: VenueEvent | null, image: string): stri
         <p class="eyebrow hero-kicker"><span></span>${h(page.theme)}</p>
         ${heading}
         <p class="hero-desc">${h(party ? party.description : page.intro)}</p>
-        <a class="primary-action" href="#solicitud" data-booking-start${page.id === 'box' ? ' data-room="box"' : ''}>${h(page.cta)} ${icon('arrow')}</a>
+        ${bookingUrl ? reservationButton(bookingUrl, page.cta, 'primary-action') : ''}
       </div>
       <div class="hero-foot">
-        <a class="discover" href="#ambientes"><span>${icon('down')}</span> Descubre el local</a>
+        <a class="discover" href="#ambientes"><span>${icon('down')}</span> Más información</a>
         <nav class="scene-progress" aria-label="Portadas de campaña"><span class="scene-count"><b>${pageNumber}</b> / ${count}</span>${indicators}</nav>
       </div>
     </div>
@@ -108,12 +107,10 @@ function environments(config: VenueConfig, party: VenueEvent | null): string {
         <div class="room-option">
           <span class="room-icon">${icon('glass')}</span>
           <div><h3>El salón</h3><p>Barra, mesas y música para venir por tu cuenta o con amigos.</p></div>
-          <a href="#solicitud" data-booking-start data-room="salon" aria-label="Elegir el salón">${icon('arrow')}</a>
         </div>
         <div class="room-option">
           <span class="room-icon">${icon('sofa')}</span>
           <div><h3>El box privado</h3><p>${h(config.box.inclusions)}</p></div>
-          <a href="#solicitud" data-booking-start data-room="box" aria-label="Elegir el box privado">${icon('arrow')}</a>
         </div>
         <p class="box-conditions">${h(config.box.conditions)}</p>${eventInfo}
       </div>
@@ -156,10 +153,8 @@ function menu(config: VenueConfig): string {
 }
 
 function visit(config: VenueConfig): string {
-  const hours = config.hours.map(slot =>
-    `<p>${h(slot.days.map(day => days[day]).join(', '))} · ${h(slot.opens)} – ${h(slot.closes)}${slot.closes < slot.opens ? ' del día siguiente' : ''}</p>`
-  ).join('');
   const map = httpUrl(config.mapUrl);
+  const embed = httpUrl(config.mapEmbedUrl);
   const directions = map
     ? `<a href="${h(map.href)}" target="_blank" rel="noopener noreferrer">Cómo llegar ${icon('diagonal')}</a>`
     : config.address ? '' : '<p>Al consultar tu mesa, el equipo te comparte la dirección exacta.</p>';
@@ -173,8 +168,10 @@ function visit(config: VenueConfig): string {
         </figure>
       </div>
       <div class="visit-details">
-        <div class="visit-item">${icon('pin')}<div><h3>Ubicación</h3><p>${h(config.address || config.city)}</p>${directions}</div></div>
-        <div class="visit-item">${icon('clock')}<div><h3>Horarios e ingreso</h3><p>${h(config.hoursText)}</p>${hours}<p>${h(config.entryConditions)}</p></div></div>
+        <div class="visit-item">${icon('pin')}<div><h3>Ubicación</h3><p>${h(config.address || config.city)}</p>${directions}
+          ${embed ? `<iframe class="venue-map" src="${h(embed.href)}" title="Mapa de ubicación de PALATIUM" loading="lazy" allowfullscreen></iframe>` : ''}
+        </div></div>
+        <div class="visit-item">${icon('clock')}<div><h3>Horarios</h3><p>${h(config.hoursText)}</p></div></div>
         <details><summary>¿Puedo ir solo?<span aria-hidden="true"></span></summary><p>Claro. Puedes venir por una cerveza, pedir algo para picar y disfrutar de la música. Si te provoca conversar, puedes invitarle una copa a una de nuestras anfitrionas y compartir la mesa si ambos lo desean.</p></details>
       </div>
     </div>
@@ -215,25 +212,24 @@ export function renderPage(page: CampaignPage, config: VenueConfig, options: Pag
   const now = options.now ?? new Date();
   const party = page.id === 'viernes' ? currentEvent(config, now) : null;
   const image = heroImage(page, party);
-  const bookingConfig = { ...config, events: party ? [party] : [], menu: [] };
+  const bookingUrl = reservationUrl(config.phone);
   return `<!doctype html>
 <html lang="es-PE">
 <head>${pageHead(page, config, party, image, options.siteUrl)}</head>
 <body data-campaign="${page.id}">
 ${header()}
 <main id="contenido" tabindex="-1">
-  ${hero(page, party, image)}
+  ${hero(page, party, image, bookingUrl)}
   ${campaignNav(page)}
   ${environments(config, party)}
   ${menu(config)}
   ${visit(config)}
-  <section id="solicitud" tabindex="-1" aria-label="Solicitud de mesa">${renderBooking(config, page.id, party, now)}</section>
+  ${renderBooking(bookingUrl)}
 </main>
 <footer><div class="wrap footer-inner">
   ${brand(38)}
   <span>${h(config.city)} <i>·</i> Solo mayores de 18 años</span>
   <a href="#contenido">Volver arriba ↑</a>
 </div></footer>
-<script type="application/json" id="venue-data">${scriptJson(bookingConfig)}</script>
 </body></html>`;
 }

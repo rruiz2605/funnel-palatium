@@ -1,13 +1,6 @@
 import { campaignParams } from './campaigns';
 
 export type Campaign = 'barra' | 'box' | 'viernes';
-export type Room = 'salon' | 'box';
-
-export interface Hours {
-  days: number[];
-  opens: string;
-  closes: string;
-}
 
 export interface VenueEvent {
   confirmed: boolean;
@@ -26,11 +19,9 @@ export interface VenueConfig {
   city: string;
   address: string | null;
   mapUrl: string | null;
-  usualDays: number[];
-  hours: Hours[];
+  mapEmbedUrl?: string | null;
   hoursText: string;
   box: { capacity: number; inclusions: string; conditions: string };
-  entryConditions: string;
   menu: { category: string; name: string; price: number | null; confirmed: boolean }[];
   menuNote: string;
   events: VenueEvent[];
@@ -73,11 +64,6 @@ const dateFormat = new Intl.DateTimeFormat('es-PE', {
 
 export function formatDate(value: string): string {
   return dateFormat.format(new Date(value + 'T12:00:00Z'));
-}
-
-export function formatTime(value: string): string {
-  const [hour, minute] = value.split(':').map(Number);
-  return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'a. m.' : 'p. m.'}`;
 }
 
 export function endDate(firstDay: string, opens: string, closes: string): string {

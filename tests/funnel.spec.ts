@@ -1,4 +1,3 @@
-import type { Page } from '@playwright/test';
 import { expect, now, test } from './preview';
 
 const friday = '2030-04-05';
@@ -13,31 +12,13 @@ const testEvent = {
   image: '/media/hero-viernes.webp',
 };
 
-async function fillVisit(page: Page, people = 1, date = friday, time = '22:00') {
-  await page.locator('#visit-date').fill(date);
-  await page.locator('#visit-time').fill(time);
-  await page.locator('#guest-count').fill(String(people));
-}
-
-const review = (page: Page) => page.getByRole('button', { name: 'Revisar mi consulta' });
-const whatsapp = (page: Page) => page.getByRole('link', { name: 'Consultar por WhatsApp' });
-
-async function message(page: Page) {
-  const link = whatsapp(page);
-  await expect(link).toBeVisible();
-  const url = new URL((await link.getAttribute('href'))!);
-  expect(url.origin).toBe('https://wa.me');
-  expect(url.pathname).toBe('/51913921240');
-  return url.searchParams.get('text') ?? '';
-}
-
 test.beforeEach(async ({ page }) => {
   // Thursday, April 4, 20:30 in Lima. It is already Friday in the browser's zone.
   await page.clock.setFixedTime(now);
 });
 
 const campaigns = [
-  { path: '/', title: /Nos vemos\s+en la barra/i, action: 'Elegir mi mesa' },
+  { path: '/', title: /Nos vemos\s+en la barra/i, action: 'Realizar una reserva' },
   { path: '/box', title: /Una mesa\s+para los tuyos/i, action: 'Consultar el box' },
   { path: '/viernes', title: /El viernes\s+se baila/i, action: 'Consultar mesa para el viernes' },
 ];
@@ -54,11 +35,9 @@ for (const campaign of campaigns) {
     await page.reload();
     await expect(headline).toHaveText(campaign.title, { useInnerText: true });
     await expect(headline).toBeInViewport();
-    const heroAction = page.locator('.primary-action[href$="#solicitud"]').filter({ hasText: campaign.action });
+    const heroAction = page.locator('.primary-action[data-whatsapp]').filter({ hasText: campaign.action });
     await expect(heroAction).toBeInViewport({ ratio: 1 });
-    await heroAction.click();
-    await expect(page).toHaveURL(new RegExp(`${campaign.path}#solicitud$`));
-    await expect(page.locator('#visit-date')).toBeInViewport();
+    await expect(heroAction).toHaveAttribute('href', /^https:\/\/wa\.me\//);
     const images = page.locator('img:visible');
     expect(await images.count()).toBeGreaterThan(1);
     for (const img of await images.all()) {
@@ -86,7 +65,7 @@ test('los enlaces de campaña mantienen los parámetros del anuncio', async ({ p
 test('la carta y el mapa se activan con datos confirmados de configuración', async ({ page, configure }) => {
   const mapUrl = 'https://maps.example.test/palatium';
   await configure({
-    address: 'Dirección de prueba en Ica', mapUrl,
+    address: 'Dirección de prueba en Ica', mapUrl, mapEmbedUrl: null,
     menu: [
       { category: 'Piqueos', name: 'Piqueo de prueba', price: 24.5, confirmed: true },
       { category: 'Piqueos', name: 'Producto sin confirmar', price: 15, confirmed: false },
@@ -117,125 +96,56 @@ test('la navegación permite leer la carta, localizar el bar y visitar solo', as
   await expect(page.getByText(/si ambos lo desean/i)).toBeVisible();
 });
 
-test('salón para una persona, edición y regreso de WhatsApp con atribución', async ({ page, context }) => {
-  // Intercept the initial request as well as navigation from a new tab.
-  await context.route('https://wa.me/**', (route) =>
+test('los dos botones abren WhatsApp con el mensaje exacto y conservan la atribución local', async ({ page, context }) => {
+  await context.route('https://wa.me/**', route =>
     route.fulfill({ contentType: 'text/html', body: '<title>WhatsApp simulado</title>' }));
   await page.goto('/?utm_source=facebook&utm_campaign=barra_ica');
-  await expect(page.locator('input[value=salon]')).toBeChecked();
-  await fillVisit(page);
-  await review(page).click();
-  const original = await message(page);
-  expect(original).toMatch(/salón/i);
-  expect(original).toMatch(/(?:1|una) persona/i);
-  expect(original).toMatch(/abril/i);
-  expect(original).toContain('barra_ica');
-  await page.getByRole('button', { name: 'Editar selección' }).click();
-  await page.locator('#visit-time').fill('23:00');
-  await review(page).click();
-  const edited = await message(page);
-  expect(edited).not.toBe(original);
-  const [request] = await Promise.all([
-    context.waitForEvent('request', (req) => new URL(req.url()).hostname === 'wa.me'),
-    whatsapp(page).click(),
-  ]);
-  expect(new URL(request.url()).searchParams.get('text')).toBe(edited);
-  await expect.poll(() => context.pages().some((tab) => tab.url().startsWith('https://wa.me/'))).toBe(true);
-  const external = context.pages().find((tab) => tab.url().startsWith('https://wa.me/'))!;
-  if (external === page) {
-    await page.goBack();
-  } else {
-    await external.close();
+
+  await expect(page.locator('form')).toHaveCount(0);
+  const header = page.locator('.primary-action');
+  const section = page.locator('#solicitud');
+  await expect(section.getByRole('heading')).toHaveText('Quiero reservar mi mesa');
+  for (const button of [header, section.getByRole('link', { name: 'Realizar una reserva' })]) {
+    await expect(button.locator('svg')).toBeVisible();
+    const popupPromise = page.waitForEvent('popup');
+    await button.click();
+    const popup = await popupPromise;
+    await popup.waitForLoadState();
+    const href = new URL(popup.url());
+    expect(href.origin + href.pathname).toBe('https://wa.me/51913921240');
+    expect(href.searchParams.get('text')).toBe('Hola quiero reservar una mesa en Palatium');
+    await popup.close();
   }
-  expect(await message(page)).toBe(edited);
   const events = await page.evaluate(() => JSON.parse(sessionStorage.getItem('palatium.events') ?? '[]'));
-  for (const name of ['visit', 'booking_start', 'whatsapp_click']) {
-    expect(events).toEqual(expect.arrayContaining([expect.objectContaining({ name, campaign: 'barra' })]));
-  }
-  expect(JSON.stringify(events)).toContain('barra_ica');
+  expect(events.filter((event: { name: string }) => event.name === 'whatsapp_click')).toEqual(
+    Array(2).fill(expect.objectContaining({
+      campaign: 'barra', params: { utm_source: 'facebook', utm_campaign: 'barra_ica' },
+    })),
+  );
 });
 
-test('el box admite cuatro, bloquea cinco y permite cambiar de ambiente', async ({ page }) => {
-  await page.goto('/box?utm_source=facebook');
-  await expect(page.locator('input[value=box]')).toBeChecked();
-  await expect(page.locator('#guest-count')).toHaveValue('4');
-  await fillVisit(page, 5);
-  await review(page).click();
-  await expect(whatsapp(page)).toHaveCount(0);
-  await expect(page.locator('#guest-count')).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.locator('#guests-error')).toContainText(/4|cuatro/);
-  await page.locator('#guest-count').fill('4');
-  await review(page).click();
-  expect(await message(page)).toMatch(/box/i);
-  expect(await message(page)).toMatch(/(?:4|cuatro) personas/i);
-  await page.getByRole('button', { name: 'Editar selección' }).click();
-  await page.locator('label').filter({ has: page.locator('input[value=salon]') }).click();
-  await page.locator('#guest-count').fill('5');
-  await review(page).click();
-  expect(await message(page)).toMatch(/salón/i);
-  expect(new URL(page.url()).pathname).toBe('/box');
-  expect(new URL(page.url()).searchParams.get('utm_source')).toBe('facebook');
-});
-
-test('la fecha y la hora mínimas corresponden a Lima', async ({ page }) => {
+test('Más información lleva a los ambientes y la ubicación tiene mapa y horario', async ({ page }) => {
+  await page.route('https://www.google.com/maps/embed?**', route =>
+    route.fulfill({ contentType: 'text/html', body: '<p>Mapa de prueba</p>' }));
   await page.goto('/');
-  await expect(page.locator('#visit-date')).toHaveAttribute('min', '2030-04-04');
-  await fillVisit(page, 2, '2030-04-03');
-  await review(page).click();
-  await expect(whatsapp(page)).toHaveCount(0);
-  await expect(page.locator('#visit-date')).toHaveAttribute('aria-invalid', 'true');
-  await fillVisit(page, 2, '2030-04-04', '19:00');
-  await review(page).click();
-  await expect(whatsapp(page)).toHaveCount(0);
-  await expect(page.locator('#visit-time')).toHaveAttribute('aria-invalid', 'true');
-  await page.locator('#visit-time').fill('22:00');
-  await review(page).click();
-  expect(await message(page)).toMatch(/jueves/i);
+  const discover = page.getByRole('link', { name: 'Más información' });
+  await expect(discover).toBeInViewport({ ratio: 1 });
+  await discover.click();
+  await expect(page).toHaveURL(/#ambientes$/);
+  const visit = page.locator('#ubicacion');
+  await expect(visit).toContainText('Urb. San Miguel, calle Luis Medina 176, a la altura del hospital Augusto Hernández (espalda del grifo Repsol), a una cuadra del estadio Picasso Peralta');
+  await expect(visit.getByText('Atendemos a partir de las 10:00 pm', { exact: true })).toBeVisible();
+  await expect(visit.getByRole('link', { name: 'Cómo llegar' })).toHaveAttribute('href', 'https://maps.app.goo.gl/f164Lj5xDvrFVZzM8');
+  const map = visit.locator('iframe[title="Mapa de ubicación de PALATIUM"]');
+  await expect(map).toHaveAttribute('loading', 'lazy');
+  await expect(map).toHaveAttribute('src', /13042087431822375174/);
+  await map.scrollIntoViewIfNeeded();
+  await expect(map.contentFrame().getByText('Mapa de prueba')).toBeVisible();
 });
 
-test('una apertura que cruza medianoche usa la fecha real de llegada', async ({ page, configure }) => {
-  await configure({ hours: [{ days: [0], opens: '20:00', closes: '03:00' }] });
-  await page.goto('/');
-  await fillVisit(page, 2, '2030-04-08', '04:00'); // Monday, after Sunday's closing time
-  await review(page).click();
-  await expect(whatsapp(page)).toHaveCount(0);
-  await page.locator('#visit-time').fill('01:00');
-  await review(page).click();
-  expect(await message(page)).toMatch(/lunes/i);
-});
-
-test('viernes confirmado muestra el anuncio y precarga la fecha', async ({ page, configure }) => {
-  await configure({ events: [testEvent] });
-  await page.goto('/viernes');
-  await expect(page.getByText(testEvent.title, { exact: false }).first()).toBeVisible();
-  await expect(page.getByText(testEvent.description, { exact: false }).first()).toBeVisible();
-  await expect(page.locator('#visit-date')).toHaveValue(friday);
-  await page.locator('#visit-time').fill('22:00');
-  await page.locator('#guest-count').fill('2');
-  await review(page).click();
-  expect(await message(page)).toContain(testEvent.title);
-});
-
-test('un viernes vencido permite preparar otra visita', async ({ page, configure }) => {
-  await configure({ events: [{ ...testEvent, date: '2030-03-29' }] });
-  await page.goto('/viernes');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/El viernes\s+se baila/i, { useInnerText: true });
-  await expect(page.getByText(testEvent.title)).toHaveCount(0);
-  await fillVisit(page);
-  await review(page).click();
-  expect(await message(page)).not.toContain(testEvent.title);
-});
-
-test('sin teléfono se puede copiar la consulta con los acentos', async ({ page, configure, context }) => {
+test('oculta los enlaces de reserva si el teléfono comercial falta', async ({ page, configure }) => {
   await configure({ phone: '' });
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  await fillVisit(page);
-  await review(page).click();
-  await expect(whatsapp(page)).toHaveCount(0);
-  await page.getByRole('button', { name: 'Copiar mensaje' }).click();
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toMatch(/salón/i);
-  expect(copied).toMatch(/abril/i);
-  expect(copied).toMatch(/disponibilidad/i);
+  await expect(page.locator('a[data-whatsapp]')).toHaveCount(0);
+  await expect(page.locator('#solicitud')).toContainText('El contacto por WhatsApp está pendiente.');
 });
