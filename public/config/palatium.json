@@ -1,0 +1,25 @@
+{
+  "phone": "51913921240",
+  "city": "Ica, Perú",
+  "address": null,
+  "mapUrl": null,
+  "usualDays": [4, 5, 6, 0],
+  "hours": [],
+  "hoursText": "Habitualmente de jueves a domingo. El equipo confirma el horario de tu visita.",
+  "entryConditions": "El equipo te indicará las condiciones de ingreso al consultar.",
+  "box": {
+    "capacity": 4,
+    "inclusions": "Un espacio privado para tu grupo, con capacidad para cuatro personas.",
+    "conditions": "Al consultar, el equipo te indicará el precio, qué incluye y si se requiere un adelanto o consumo mínimo."
+  },
+  "menu": [
+    { "category": "Cervezas", "name": "Cerveza personal", "price": null, "confirmed": false },
+    { "category": "Coctelería", "name": "Cóctel de la casa", "price": null, "confirmed": false },
+    { "category": "Piqueos", "name": "Tequeños", "price": null, "confirmed": false },
+    { "category": "Piqueos", "name": "Nachos", "price": null, "confirmed": false },
+    { "category": "Piqueos", "name": "Salchipapas", "price": null, "confirmed": false },
+    { "category": "Copa de invitación", "name": "Copa de invitación", "price": null, "confirmed": false }
+  ],
+  "menuNote": "El equipo te confirma la carta disponible y los precios para tu visita.",
+  "events": []
+}
