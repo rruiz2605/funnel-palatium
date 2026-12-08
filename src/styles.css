@@ -136,7 +136,7 @@ h1.event-title { font-size: clamp(54px,6.5vw,99px); }
 .visit-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: 10vw; }
 .visit-grid .section-title em, .menu-intro h2 em { display: block; }
 .arrival-photo { position: relative; max-width: 345px; margin-top: 24px; }
-.arrival-photo img { width: 100%; height: 145px; object-fit: cover; object-position: center 50%; }
+.arrival-photo img { width: 100%; height: auto; }
 .arrival-photo figcaption { font-size: 11px; color: #68594c; margin-top: 6px; }
 .visit-item { display: grid; grid-template-columns: 28px 1fr; gap: 15px; padding-block: 16px; border-bottom: 1px solid #cbbda9; }
 .visit-item:first-child { padding-top: 0; }
@@ -223,7 +223,6 @@ footer .brand small { font-size: 7px; }
   .menu-grid { gap: 23px; }
   .visit-grid .section-title em, .menu-intro h2 em { display: inline; }
   .arrival-photo { max-width: none; margin-top: 20px; }
-  .arrival-photo img { height: 120px; }
   .footer-inner { flex-wrap: wrap; gap: 16px 20px; }
   .footer-inner > span { order: 3; width: 100%; }
 }

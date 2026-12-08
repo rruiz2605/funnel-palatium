@@ -116,8 +116,8 @@ function environments(config: VenueConfig, party: VenueEvent | null): string {
       </div>
       <figure class="venue-photo">
         <div class="photo-pair">
-          <img class="image-back" src="/media/salon.webp" srcset="/media/salon-480.webp 480w, /media/salon.webp 960w" sizes="(min-width: 760px) 33vw, 64vw" width="960" height="1280" alt="Mesas del salón, paredes oscuras con vetas doradas y piso a cuadros." loading="lazy">
-          <img class="image-front" src="/media/bar.webp" srcset="/media/bar-480.webp 480w, /media/bar.webp 960w" sizes="(min-width: 760px) 20vw, 42vw" width="960" height="1280" alt="La barra de Palatium con su neón rosa y dorado." loading="lazy">
+          <img class="image-back" src="/media/salon-noche-960.webp" srcset="/media/salon-noche-480.webp 480w, /media/salon-noche-960.webp 960w" sizes="(min-width: 760px) 33vw, 78vw" width="960" height="695" alt="Clientes reunidos en el salón de PALATIUM, iluminado en azul y magenta." loading="lazy">
+          <img class="image-front" src="/media/barra-noche-480.webp" srcset="/media/barra-noche-480.webp 480w, /media/barra-noche-900.webp 900w" sizes="(min-width: 760px) 16vw, 35vw" width="900" height="1600" alt="Vista frontal de la barra de PALATIUM, con el letrero de neón rosa y dorado." loading="lazy">
         </div>
         <figcaption><span class="tiny-spark" aria-hidden="true">✦</span> La barra y el salón de Palatium <span class="caption-rule"></span> Ica, Perú</figcaption>
       </figure>
@@ -163,8 +163,7 @@ function visit(config: VenueConfig): string {
       <div>
         <p class="eyebrow tag"><span></span>Tu visita</p><h2 class="section-title" id="visita-titulo">Antes de <em>venir.</em></h2>
         <figure class="arrival-photo">
-          <img src="/media/ingreso-480.webp" srcset="/media/ingreso-480.webp 480w, /media/ingreso.webp 960w" sizes="(min-width: 760px) 28vw, 90vw" width="480" height="640" alt="Escalera de acceso iluminada en rosa, con la barra al fondo." loading="lazy">
-          <figcaption>El ingreso al local</figcaption>
+          <img src="/media/entrada-palatium-480.webp" srcset="/media/entrada-palatium-480.webp 480w, /media/entrada-palatium-960.webp 960w" sizes="(min-width: 760px) 345px, 90vw" width="960" height="613" alt="Vista desde la entrada de PALATIUM hacia la barra, con luces rosas y piso a cuadros." loading="lazy">
         </figure>
       </div>
       <div class="visit-details">
