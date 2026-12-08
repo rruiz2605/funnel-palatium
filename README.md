@@ -20,6 +20,7 @@ Edita `public/config/palatium.json` y recarga la página. El servidor local lee 
 | Campo | Qué editar |
 | --- | --- |
 | `siteUrl` | Origen del dominio público, incluido `https://`. Al configurarlo se generan los enlaces canónicos, las imágenes de vista previa para redes y el mapa del sitio. Para la revisión local puede quedar en `null`. |
+| `metaPixelId` | Píxel de Meta para el sitio publicado. Configúralo en `null` para desactivarlo. La vista previa local omite el píxel. |
 | `phone` | Teléfono de WhatsApp. Está configurado como `51913921240`. Una cadena vacía oculta los botones de reserva. |
 | `city`, `address`, `mapUrl` | Ciudad, dirección y enlace al mapa. `mapEmbedUrl` define el mapa interactivo y `hoursText` indica el horario de apertura. |
 | `menu`, `menuNote` | Categorías, productos y precios en soles. Pon `confirmed` en `true` para mostrar un producto confirmado. Un precio pendiente se representa con `null`. |

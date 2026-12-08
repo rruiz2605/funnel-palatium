@@ -56,8 +56,8 @@ async function asset(req, res, pathname) {
   return true;
 }
 
-/** @param {{ port?: number, configFile?: string, now?: Date, siteUrl?: string }} [options] */
-export async function startPreview({ port = 4200, configFile = configPath, now, siteUrl } = {}) {
+/** @param {{ port?: number, configFile?: string, now?: Date, siteUrl?: string, enableMetaPixel?: boolean }} [options] */
+export async function startPreview({ port = 4200, configFile = configPath, now, siteUrl, enableMetaPixel = false } = {}) {
   const server = createServer(async (req, res) => {
     try {
       res.setHeader('Cache-Control', 'no-cache');
@@ -83,7 +83,9 @@ export async function startPreview({ port = 4200, configFile = configPath, now, 
         const origin = siteOrigin(siteUrl ?? config.siteUrl);
         if (campaign) {
           res.setHeader('Content-Language', 'es-PE');
-          return await send(req, res, 'text/html', renderPage(campaign, config, { now: now ?? new Date(), siteUrl: origin }));
+          return await send(req, res, 'text/html', renderPage(campaign, config, {
+            now: now ?? new Date(), siteUrl: origin, enableMetaPixel,
+          }));
         }
         if (pathname === '/config/palatium.json') return await send(req, res, 'application/json', JSON.stringify(config));
         if (pathname === '/robots.txt') return await send(req, res, 'text/plain', robots(origin));

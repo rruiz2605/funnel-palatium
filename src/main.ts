@@ -2,6 +2,12 @@ import './styles.css';
 import { campaignAt, campaignHref } from './app/campaigns';
 import { track } from './app/venue';
 
+declare global {
+  interface Window {
+    fbq?: (command: 'trackCustom', name: 'WhatsAppClick', data: { campaign: string }) => void;
+  }
+}
+
 const campaign = campaignAt(location.pathname);
 track('visit', campaign.id);
 
@@ -31,5 +37,6 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]
   link.addEventListener('click', () => {
     track('booking_start', campaign.id);
     track('whatsapp_click', campaign.id);
+    window.fbq?.('trackCustom', 'WhatsAppClick', { campaign: campaign.id });
   });
 }
