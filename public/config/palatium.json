@@ -1,0 +1,24 @@
+{
+  "siteUrl": null,
+  "phone": "51913921240",
+  "city": "Ica, Perú",
+  "address": "Urb. San Miguel, calle Luis Medina 176 (esquina con Sérvulo Gutiérrez), a la altura del hospital Augusto Hernández (espalda del grifo Repsol), a una cuadra del estadio Picasso Peralta",
+  "mapUrl": "https://maps.app.goo.gl/f164Lj5xDvrFVZzM8",
+  "mapEmbedUrl": "https://www.google.com/maps/embed?origin=mfe&pb=!1m4!3m2!1m1!4s13042087431822375174!6i17",
+  "hoursText": "Atendemos a partir de las 10:00 pm",
+  "box": {
+    "capacity": 4,
+    "inclusions": "Un espacio privado para tu grupo, con capacidad para cuatro personas.",
+    "conditions": "Al consultar, el equipo te indicará el precio, qué incluye y si se requiere un adelanto o consumo mínimo."
+  },
+  "menu": [
+    { "category": "Cervezas", "name": "Cerveza personal", "price": null, "confirmed": false },
+    { "category": "Coctelería", "name": "Cóctel de la casa", "price": null, "confirmed": false },
+    { "category": "Piqueos", "name": "Tequeños", "price": null, "confirmed": false },
+    { "category": "Piqueos", "name": "Nachos", "price": null, "confirmed": false },
+    { "category": "Piqueos", "name": "Salchipapas", "price": null, "confirmed": false },
+    { "category": "Copa de invitación", "name": "Copa de invitación", "price": null, "confirmed": false }
+  ],
+  "menuNote": "El equipo te confirma la carta disponible y los precios para tu visita.",
+  "events": []
+}
