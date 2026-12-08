@@ -13,8 +13,10 @@ type Configure = (overrides: Partial<VenueConfig>) => Promise<void>;
 export const test = base.extend<{
   preview: { url: string; configure: Configure };
   configure: Configure;
+  enableMetaPixel: boolean;
 }>({
-  preview: async ({}, use) => {
+  enableMetaPixel: [false, { option: true }],
+  preview: async ({ enableMetaPixel }, use) => {
     const original: VenueConfig = JSON.parse(await readFile('public/config/palatium.json', 'utf8'));
     const dir = await mkdtemp(join(tmpdir(), 'palatium-e2e-'));
     const configFile = join(dir, 'palatium.json');
@@ -23,7 +25,7 @@ export const test = base.extend<{
     };
     await configure({});
     try {
-      const server = await startPreview({ port: 0, configFile, now, siteUrl });
+      const server = await startPreview({ port: 0, configFile, now, siteUrl, enableMetaPixel });
       try {
         const { port } = server.address() as AddressInfo;
         await use({ url: `http://localhost:${port}`, configure });

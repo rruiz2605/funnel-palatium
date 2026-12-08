@@ -3,12 +3,14 @@ import { currentEvent, formatDate, type VenueConfig, type VenueEvent } from '../
 import { renderBooking, reservationButton, reservationUrl } from '../booking/view';
 import { escapeHtml as h, httpUrl } from './html';
 import { icon, type IconName } from './icon';
+import { metaPixelHead, metaPixelFallback } from './meta-pixel';
 
 export { campaigns };
 
 interface PageOptions {
   now?: Date;
   siteUrl?: string;
+  enableMetaPixel?: boolean;
 }
 
 const categoryIcons = new Map<string, IconName>([
@@ -212,10 +214,14 @@ export function renderPage(page: CampaignPage, config: VenueConfig, options: Pag
   const party = page.id === 'viernes' ? currentEvent(config, now) : null;
   const image = heroImage(page, party);
   const bookingUrl = reservationUrl(config.phone);
+  const pixelId = options.enableMetaPixel !== false && typeof config.metaPixelId === 'string' &&
+    /^\d+$/.test(config.metaPixelId) ? config.metaPixelId : null;
   return `<!doctype html>
 <html lang="es-PE">
-<head>${pageHead(page, config, party, image, options.siteUrl)}</head>
+<head>${pageHead(page, config, party, image, options.siteUrl)}
+${pixelId ? metaPixelHead(pixelId, page.id) : ''}</head>
 <body data-campaign="${page.id}">
+${pixelId ? metaPixelFallback(pixelId) : ''}
 ${header()}
 <main id="contenido" tabindex="-1">
   ${hero(page, party, image, bookingUrl)}

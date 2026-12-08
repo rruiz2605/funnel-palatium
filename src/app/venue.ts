@@ -15,6 +15,7 @@ export interface VenueEvent {
 
 export interface VenueConfig {
   siteUrl?: string | null;
+  metaPixelId?: string | null;
   phone: string;
   city: string;
   address: string | null;
