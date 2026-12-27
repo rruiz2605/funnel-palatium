@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
 import { campaigns, renderPage } from '../dist/palatium/render.mjs';
-import { configPath, publicRoot, robots, siteOrigin, sitemap } from './site.mjs';
+import { campaignRedirects, configPath, publicRoot, robots, siteOrigin, sitemap } from './site.mjs';
 
 const compress = promisify(gzip);
 const types = {
@@ -73,7 +73,8 @@ export async function startPreview({ port = 4200, configFile = configPath, now, 
       } catch {
         return await send(req, res, 'text/plain', 'Ruta no válida.', 400);
       }
-      const campaign = campaigns.find(page => page.path === (pathname.replace(/(?:\/index\.html|\/+)+$/, '') || '/'));
+      const path = pathname.replace(/(?:\/index\.html|\/+)+$/, '') || '/';
+      const campaign = campaigns.find(page => page.path === (campaignRedirects.get(path) ?? path));
       if (campaign && pathname !== campaign.path) {
         res.writeHead(308, { Location: campaign.path + url.search }).end();
         return;

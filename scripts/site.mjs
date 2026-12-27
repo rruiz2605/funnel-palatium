@@ -4,6 +4,7 @@ export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 export const outputRoot = fileURLToPath(new URL('../dist/palatium/', import.meta.url));
 export const publicRoot = fileURLToPath(new URL('../dist/palatium/browser/', import.meta.url));
 export const configPath = fileURLToPath(new URL('../public/config/palatium.json', import.meta.url));
+export const campaignRedirects = new Map([['/viernes', '/eventos']]);
 
 /** The public origin is supplied by the owner when a domain is available. */
 export function siteOrigin(value) {

@@ -26,10 +26,10 @@ export const campaigns: CampaignPage[] = [
     cta: 'Consultar el box', alt: 'Escena de campaña de un grupo de amigos brindando con cócteles.', icon: 'sofa',
   },
   {
-    id: 'viernes', path: '/viernes', label: 'Los viernes', theme: 'Música y pista',
-    headline: ['El viernes', 'se baila.'],
-    intro: 'Descubre nuestras fiestas temáticas y vive la sensualidad de la noche',
-    cta: 'Consultar mesa para el viernes', alt: 'Escena de campaña de un grupo bailando entre luces magenta.', icon: 'music',
+    id: 'eventos', path: '/eventos', label: 'Eventos', theme: 'Música y baile',
+    headline: ['Eventos en', 'Palatium.'],
+    intro: 'Pregunta por nuestra próxima fiesta temática o elige una fecha para venir a brindar en la barra.',
+    cta: 'Reservar mi mesa', alt: 'Escena de campaña de un grupo bailando entre luces magenta.', icon: 'music',
   },
 ];
 

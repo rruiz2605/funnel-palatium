@@ -1,15 +1,16 @@
 import { expect, now, test } from './preview';
 
-const friday = '2030-04-05';
 const testEvent = {
   confirmed: true,
-  title: 'Brindis de prueba',
-  date: friday,
-  starts: '20:00',
-  ends: '02:00',
-  description: 'Música en vivo de prueba',
-  entry: 'Ingreso con entrada de prueba',
-  image: '/media/hero-viernes.webp',
+  title: 'Fiesta de Fin de Año',
+  theme: 'Noche dorada',
+  date: '2037-12-30',
+  starts: '22:00',
+  ends: null,
+  description: 'Invítale un trago a una de nuestras anfitrionas y brinden por el nuevo año.',
+  toast: 'Por la suerte de conocerte hoy.',
+  entry: 'Consulta las condiciones de ingreso.',
+  image: '/media/fiesta-fin-de-ano.webp',
 };
 
 test.beforeEach(async ({ page }) => {
@@ -20,7 +21,7 @@ test.beforeEach(async ({ page }) => {
 const campaigns = [
   { path: '/', title: /Nos vemos\s+en la barra/i, action: 'Realizar una reserva' },
   { path: '/box', title: /Una mesa\s+para los tuyos/i, action: 'Consultar el box' },
-  { path: '/viernes', title: /El viernes\s+se baila/i, action: 'Consultar mesa para el viernes' },
+  { path: '/eventos', title: /Eventos en\s+Palatium/i, action: 'Reservar mi mesa' },
 ];
 
 for (const campaign of campaigns) {
@@ -50,6 +51,33 @@ for (const campaign of campaigns) {
     expect(errors).toEqual([]);
   });
 }
+
+test('la fiesta destaca la invitación y los dos botones consultan la misma fecha', async ({ page, configure }) => {
+  await configure({ events: [testEvent] });
+  await page.goto('/eventos?utm_campaign=dorada');
+  await expect(page.locator('.hero-kicker')).toHaveText(testEvent.theme);
+  await expect(page.locator('h1')).toHaveText(testEvent.title);
+  await expect(page.locator('.event-date')).toContainText('10:00 p. m.');
+  await expect(page.locator('.event-date')).not.toContainText('null');
+  await expect(page.locator('.primary-action')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.hero-img')).toHaveAttribute('src', testEvent.image);
+  await expect(page.locator('#solicitud h2')).toContainText(testEvent.toast);
+  await page.locator('.invitation a').click();
+  await expect(page.locator('#carta h2')).toBeInViewport();
+  await expect(page.locator('#carta .menu-row').first()).toContainText('Copa de invitación');
+  await expect(page.locator('#carta')).toContainText('Se cobra aparte');
+  const buttons = page.locator('[data-whatsapp]');
+  await expect(buttons).toHaveCount(2);
+  for (const button of await buttons.all()) {
+    const url = new URL((await button.getAttribute('href'))!);
+    expect(url.searchParams.get('text')).toContain('Fiesta de Fin de Año del miércoles 30 de diciembre de 2037');
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  const visits = await page.evaluate(() => JSON.parse(sessionStorage.getItem('palatium.events') ?? '[]'));
+  expect(visits).toContainEqual(expect.objectContaining({
+    name: 'visit', campaign: 'eventos', params: { utm_campaign: 'dorada' },
+  }));
+});
 
 test('los enlaces de campaña mantienen los parámetros del anuncio', async ({ page }) => {
   await page.goto('/?utm_source=facebook&utm_campaign=visita_ica');

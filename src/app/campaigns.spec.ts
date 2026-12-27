@@ -5,7 +5,8 @@ describe('Entradas de campaña', () => {
   it('acepta enlaces directos y barras finales', () => {
     expect(campaignAt('/').id).toBe('barra');
     expect(campaignAt('/box/').id).toBe('box');
-    expect(campaignAt('/viernes').id).toBe('viernes');
+    expect(campaignAt('/eventos').id).toBe('eventos');
+    expect(campaignAt('/eventos/').id).toBe('eventos');
   });
 
   it('conserva la atribución de un anuncio al cambiar de plan', () => {
