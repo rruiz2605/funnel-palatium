@@ -7,6 +7,8 @@ describe('Entradas de campaña', () => {
     expect(campaignAt('/box/').id).toBe('box');
     expect(campaignAt('/eventos').id).toBe('eventos');
     expect(campaignAt('/eventos/').id).toBe('eventos');
+    expect(campaignAt('/viernes').id).toBe('viernes');
+    expect(campaignAt('/viernes/').id).toBe('viernes');
   });
 
   it('conserva la atribución de un anuncio al cambiar de plan', () => {

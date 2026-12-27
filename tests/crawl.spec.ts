@@ -28,6 +28,9 @@ test('cada entrada entrega contenido y metadatos propios con JavaScript desactiv
     const links = await page.locator('.campaign-nav a').evaluateAll(nodes =>
       nodes.map(node => new URL((node as HTMLAnchorElement).href).pathname));
     expect(links.sort()).toEqual(['/', '/box', '/eventos']);
+    await expect(page.locator('a[href^="/viernes"]')).toHaveCount(0);
+    await expect(page.locator('.scene-progress a')).toHaveCount(3);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     await expect(page.locator('.hero-img')).toHaveAttribute('alt', /\S/);
   }
   expect(titles.size).toBe(3);
@@ -61,11 +64,25 @@ test('el contenido comercial vigente se lee en el HTML de la fiesta', async ({ p
   await expect(page.locator('[data-whatsapp]').first()).not.toHaveAttribute('href', /Fiesta/);
 });
 
-test('redirige los anuncios de viernes y conserva su atribución', async ({ page }) => {
+test('viernes abre por enlace directo sin aparecer en la navegación', async ({ page, configure }) => {
+  await configure({ events: [{
+    confirmed: true, title: 'Fiesta del miércoles', date: '2030-04-10', starts: '22:00', ends: null,
+    image: '/media/fiesta-fin-de-ano.webp', description: 'Brindis de prueba', entry: 'Solo adultos',
+  }] });
   const query = '?utm_source=facebook&fbclid=123';
-  await page.goto('/viernes/' + query);
-  await expect(page).toHaveURL('/eventos' + query);
-  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', siteUrl + '/eventos');
+  for (const path of ['/viernes', '/viernes/', '/viernes/index.html']) {
+    const response = await page.goto(path + query);
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveURL('/viernes' + query);
+    await expect(page.locator('h1')).toHaveText('El viernes se baila.');
+  }
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', siteUrl + '/viernes');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('a[href^="/viernes"]')).toHaveCount(0);
+  await expect(page.locator('.scene-count')).toHaveCount(0);
+  await expect(page.locator('.primary-action')).toContainText('Consultar mesa para el viernes');
+  await expect(page.locator('.hero-desc')).toContainText('Descubre nuestras fiestas temáticas');
+  await expect(page.locator('.event-date')).toHaveCount(0);
 });
 
 test('el rastreador descubre las tres rutas y recibe 404 para una desconocida', async ({ request }) => {

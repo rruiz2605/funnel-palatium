@@ -14,7 +14,7 @@ test('envía una vista por página y un evento por cada clic de WhatsApp', async
 
   const pixelEvents = () => page.evaluate(() =>
     (window as Window & { pixelEvents: unknown[][] }).pixelEvents);
-  const campaigns = [['/', 'barra'], ['/box', 'box'], ['/eventos', 'eventos']];
+  const campaigns = [['/', 'barra'], ['/box', 'box'], ['/eventos', 'eventos'], ['/viernes', 'viernes']];
   for (const [path, campaign] of campaigns) {
     const response = await page.goto(path);
     expect(await response?.text()).toContain(

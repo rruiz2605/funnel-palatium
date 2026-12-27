@@ -22,6 +22,7 @@ const campaigns = [
   { path: '/', title: /Nos vemos\s+en la barra/i, action: 'Realizar una reserva' },
   { path: '/box', title: /Una mesa\s+para los tuyos/i, action: 'Consultar el box' },
   { path: '/eventos', title: /Eventos en\s+Palatium/i, action: 'Reservar mi mesa' },
+  { path: '/viernes', title: /El viernes\s+se baila/i, action: 'Consultar mesa para el viernes' },
 ];
 
 for (const campaign of campaigns) {

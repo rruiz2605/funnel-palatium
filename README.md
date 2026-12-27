@@ -1,6 +1,6 @@
 # PALATIUM · Restobar Ica
 
-Sitio de campañas para conocer el local y consultar una reserva directamente por WhatsApp. Las tres entradas son [La barra](http://localhost:4200/), [El box privado](http://localhost:4200/box) y [Eventos](http://localhost:4200/eventos).
+Sitio de campañas para conocer el local y consultar una reserva directamente por WhatsApp. Las tres entradas visibles son [La barra](http://localhost:4200/), [El box privado](http://localhost:4200/box) y [Eventos](http://localhost:4200/eventos).
 
 ## Vista previa en Windows
 
@@ -15,7 +15,7 @@ En una copia nueva del proyecto, ejecuta `npm.cmd ci` en esa carpeta antes de in
 
 ## Datos del negocio
 
-Edita `public/config/palatium.json` y recarga la página. El servidor local lee el archivo y entrega los datos vigentes en el HTML de cada visita. Los tres enlaces de campaña funcionan directamente y después de recargar.
+Edita `public/config/palatium.json` y recarga la página. El servidor local lee el archivo y entrega los datos vigentes en el HTML de cada visita. Los enlaces de campaña funcionan directamente y después de recargar.
 
 | Campo | Qué editar |
 | --- | --- |
@@ -39,9 +39,9 @@ npm.cmd test
 npm.cmd run test:e2e
 ```
 
-La compilación comprueba los tipos, empaqueta el CSS y el TypeScript y genera tres documentos en `dist/palatium/browser/` (`index.html`, `box/index.html` y `eventos/index.html`). Cada documento contiene el titular, la carta, los ambientes, los datos del local y los enlaces de reserva. El navegador usa JavaScript para el menú, la medición y la atribución del anuncio.
+La compilación comprueba los tipos, empaqueta el CSS y el TypeScript y genera cuatro documentos en `dist/palatium/browser/` (`index.html`, `box/index.html`, `eventos/index.html` y `viernes/index.html`). Cada documento contiene el titular, la carta, los ambientes, los datos del local y los enlaces de reserva. El navegador usa JavaScript para el menú, la medición y la atribución del anuncio.
 
-El servidor local redirige `/viernes` a `/eventos` con los parámetros originales del anuncio. La compilación genera el archivo `_redirects` para los alojamientos compatibles. Si el proveedor no lo admite, configura allí la redirección permanente conservando los parámetros de la URL.
+[Los viernes](http://localhost:4200/viernes) sigue disponible por enlace directo y solo muestra fiestas confirmadas para viernes. Mientras tenga `directOnly: true` en `src/app/campaigns.ts`, queda fuera de los menús, los indicadores de portada y el mapa del sitio, con la etiqueta `noindex`. Si el alojamiento conservó la redirección anterior de `/viernes` a `/eventos`, retírala al publicar.
 
 En un alojamiento de archivos estáticos, vuelve a compilar y publicar al editar la configuración y al vencer una fiesta anunciada. El servidor que arranca con `npm.cmd start` calcula el evento vigente en cada petición usando la hora de Ica.
 

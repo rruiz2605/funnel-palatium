@@ -6,6 +6,7 @@ import { icon, type IconName } from './icon';
 import { metaPixelHead, metaPixelFallback } from './meta-pixel';
 
 export { campaigns };
+export const visibleCampaigns = campaigns.filter(item => !item.directOnly);
 
 interface PageOptions {
   now?: Date;
@@ -41,7 +42,7 @@ function header(): string {
   </div>
   <nav id="menu-movil" class="mobile-nav" aria-label="Navegación móvil" hidden>
     ${mobileLinks}
-    ${campaigns.map(item => `<a data-campaign-link href="${h(item.path)}">${h(item.label)} ${icon('diagonal')}</a>`).join('')}
+    ${visibleCampaigns.map(item => `<a data-campaign-link href="${h(item.path)}">${h(item.label)} ${icon('diagonal')}</a>`).join('')}
   </nav>
 </header>`;
 }
@@ -49,7 +50,7 @@ function header(): string {
 function heroImage(page: CampaignPage, party: VenueEvent | null) {
   const localOrigin = 'https://local.invalid';
   const configured = httpUrl(party?.image?.trim(), localOrigin);
-  if (!configured) return { src: '/media/hero-' + page.id + '.webp', alt: page.alt };
+  if (!configured) return { src: page.image ?? '/media/hero-' + page.id + '.webp', alt: page.alt };
   const src = configured.origin === localOrigin
     ? configured.pathname + configured.search + configured.hash : configured.href;
   return { src, alt: party?.imageAlt || party?.title || page.alt };
@@ -66,16 +67,21 @@ function eventDate(party: VenueEvent): string {
     <span>${icon('clock')}${h(hours)}</span>`;
 }
 
-function hero(page: CampaignPage, party: VenueEvent | null, image: ReturnType<typeof heroImage>, bookingUrl: string | null): string {
-  const pageNumber = String(campaigns.findIndex(item => item.id === page.id) + 1).padStart(2, '0');
-  const count = String(campaigns.length).padStart(2, '0');
-  const heading = party
-    ? `<h1 id="portada" class="event-title">${h(party.title)}</h1><p class="event-date">${eventDate(party)}</p>`
-    : `<h1 id="portada">${h(page.headline[0])} <em>${h(page.headline[1])}</em></h1>`;
-  const indicators = campaigns.map(item => {
+function campaignProgress(page: CampaignPage): string {
+  if (page.directOnly) return '';
+  const pageNumber = String(visibleCampaigns.findIndex(item => item.id === page.id) + 1).padStart(2, '0');
+  const count = String(visibleCampaigns.length).padStart(2, '0');
+  const indicators = visibleCampaigns.map(item => {
     const active = item.id === page.id ? ' class="active" aria-current="page"' : '';
     return `<a href="${h(item.path)}" data-campaign-link${active} aria-label="${h(item.label)}" title="${h(item.label)}"></a>`;
   }).join('');
+  return `<nav class="scene-progress" aria-label="Portadas de campaña"><span class="scene-count"><b>${pageNumber}</b> / ${count}</span>${indicators}</nav>`;
+}
+
+function hero(page: CampaignPage, party: VenueEvent | null, image: ReturnType<typeof heroImage>, bookingUrl: string | null): string {
+  const heading = party
+    ? `<h1 id="portada" class="event-title">${h(party.title)}</h1><p class="event-date">${eventDate(party)}</p>`
+    : `<h1 id="portada">${h(page.headline[0])} <em>${h(page.headline[1])}</em></h1>`;
   return `<section class="hero theme-${page.id}" aria-labelledby="portada">
     <div class="hero-picture"><img class="hero-img" src="${h(image.src)}" alt="${h(image.alt)}" fetchpriority="high" width="509" height="603"></div>
     <div class="hero-shade"></div>
@@ -88,14 +94,14 @@ function hero(page: CampaignPage, party: VenueEvent | null, image: ReturnType<ty
       </div>
       <div class="hero-foot">
         <a class="discover" href="#ambientes"><span>${icon('down')}</span> Más información</a>
-        <nav class="scene-progress" aria-label="Portadas de campaña"><span class="scene-count"><b>${pageNumber}</b> / ${count}</span>${indicators}</nav>
+        ${campaignProgress(page)}
       </div>
     </div>
   </section>`;
 }
 
 function campaignNav(page: CampaignPage): string {
-  const links = campaigns.map(item => {
+  const links = visibleCampaigns.map(item => {
     const selected = item.id === page.id ? ' class="selected" aria-current="page"' : '';
     return `<a href="${h(item.path)}" data-campaign-link${selected}>${icon(item.icon)}<span>${h(item.label)}</span>${icon('diagonal', 'plan-arrow')}</a>`;
   }).join('');
@@ -196,10 +202,10 @@ function pageHead(page: CampaignPage, config: VenueConfig, party: VenueEvent | n
   const descriptions = {
     barra: 'Descubre la barra, el salón y los piqueos de PALATIUM Restobar Ica. Elige cuándo venir y consulta tu mesa por WhatsApp.',
     box: `Conoce el box privado de PALATIUM Restobar Ica para hasta ${config.box.capacity} personas. Revisa las condiciones y consulta una fecha para tu grupo.`,
-    eventos: party ? `${party.title} en PALATIUM Restobar Ica el ${formatDate(party.date)}. ${party.description}`
-      : 'Consulta los próximos eventos de PALATIUM Restobar Ica y reserva una mesa para una noche de música y baile.',
+    eventos: 'Consulta los próximos eventos de PALATIUM Restobar Ica y reserva una mesa para una noche de música y baile.',
+    viernes: 'Consulta la agenda de los viernes en PALATIUM Restobar Ica y elige una fecha para disfrutar de música y baile.',
   };
-  const description = descriptions[page.id];
+  const description = party ? `${party.title} en PALATIUM Restobar Ica el ${formatDate(party.date)}. ${party.description}` : descriptions[page.id];
   const base = httpUrl(siteUrl);
   const canonical = base ? new URL(page.path, base.origin).href : null;
   const shareImage = base ? new URL(image.src, base.origin).href : httpUrl(image.src)?.href;
@@ -207,6 +213,7 @@ function pageHead(page: CampaignPage, config: VenueConfig, party: VenueEvent | n
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${h(title)}</title>
   <meta name="description" content="${h(description)}">
+  ${page.directOnly ? '<meta name="robots" content="noindex">' : ''}
   <meta name="theme-color" content="#160f0e">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_PE">
@@ -223,7 +230,7 @@ function pageHead(page: CampaignPage, config: VenueConfig, party: VenueEvent | n
 
 export function renderPage(page: CampaignPage, config: VenueConfig, options: PageOptions = {}): string {
   const now = options.now ?? new Date();
-  const party = page.id === 'eventos' ? currentEvent(config, now) : null;
+  const party = currentEvent(config, now, page.id);
   const image = heroImage(page, party);
   const bookingUrl = reservationUrl(config.phone, party);
   const pixelId = options.enableMetaPixel !== false && typeof config.metaPixelId === 'string' &&

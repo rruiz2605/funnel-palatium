@@ -14,7 +14,9 @@ describe('Agenda de eventos en Ica', () => {
       { ...party, date: '2026-12-29', ends: '26:00' },
       party,
     ];
-    expect(currentEvent({ events }, new Date('2026-12-27T15:00Z'))).toBe(party);
+    const now = new Date('2026-12-27T15:00Z');
+    expect(currentEvent({ events }, now, 'eventos')).toBe(party);
+    expect(currentEvent({ events }, now, 'viernes')).toBe(events[0]);
   });
 
   it('cuando falta el cierre, retira el anuncio al cambiar el día en Lima', () => {

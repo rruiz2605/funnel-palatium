@@ -1,6 +1,6 @@
 import { campaignParams } from './campaigns';
 
-export type Campaign = 'barra' | 'box' | 'eventos';
+export type Campaign = 'barra' | 'box' | 'eventos' | 'viernes';
 
 export interface VenueEvent {
   confirmed: boolean;
@@ -70,10 +70,12 @@ export function endDate(firstDay: string, opens: string, closes: string): string
   return opens > closes ? shiftDay(firstDay, 1) : firstDay;
 }
 
-export function currentEvent(config: Pick<VenueConfig, 'events'>, now = new Date()): VenueEvent | null {
+export function currentEvent(config: Pick<VenueConfig, 'events'>, now = new Date(), campaign: Campaign = 'eventos'): VenueEvent | null {
+  if (campaign !== 'eventos' && campaign !== 'viernes') return null;
   const current = limaNow(now);
   const eligible = config.events.filter(event => {
     if (event.confirmed !== true || !event.title?.trim() || !isDate(event.date) || !isTime(event.starts)) return false;
+    if (campaign === 'viernes' && new Date(event.date + 'T12:00:00Z').getUTCDay() !== 5) return false;
     if (event.ends === null) return event.date >= current.date;
     if (!isTime(event.ends) || event.starts === event.ends) return false;
     return endDate(event.date, event.starts, event.ends) + event.ends > current.date + current.time;
