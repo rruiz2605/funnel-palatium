@@ -21,7 +21,7 @@ await Promise.all([
   build({
     absWorkingDir: projectRoot, entryPoints: { site: 'src/main.ts' },
     outdir: join(publicRoot, 'assets'), bundle: true, minify: true, format: 'esm',
-    target: 'es2020', external: ['/fonts/*'], logLevel: 'info',
+    target: 'es2020', external: ['/fonts/*', '/media/*'], logLevel: 'info',
   }),
   build({
     absWorkingDir: projectRoot, entryPoints: ['src/render/page.ts'],
@@ -30,7 +30,7 @@ await Promise.all([
   }),
 ]);
 
-const { campaigns, renderPage } = await import('../dist/palatium/render.mjs');
+const { campaigns, visibleCampaigns, renderPage } = await import('../dist/palatium/render.mjs');
 const now = new Date();
 for (const campaign of campaigns) {
   const directory = join(publicRoot, campaign.path.slice(1));
@@ -38,5 +38,5 @@ for (const campaign of campaigns) {
   await writeFile(join(directory, 'index.html'), renderPage(campaign, config, { now, siteUrl }));
 }
 await writeFile(join(publicRoot, 'robots.txt'), robots(siteUrl));
-if (siteUrl) await writeFile(join(publicRoot, 'sitemap.xml'), sitemap(campaigns, siteUrl));
+if (siteUrl) await writeFile(join(publicRoot, 'sitemap.xml'), sitemap(visibleCampaigns, siteUrl));
 console.log('HTML generado en dist/palatium/browser para ' + campaigns.map(page => page.path).join(', '));

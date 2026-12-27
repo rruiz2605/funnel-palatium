@@ -1,6 +1,6 @@
 # PALATIUM · Restobar Ica
 
-Sitio de campañas para conocer el local y consultar una reserva directamente por WhatsApp. Las tres entradas son [La barra](http://localhost:4200/), [El box privado](http://localhost:4200/box) y [Los viernes](http://localhost:4200/viernes).
+Sitio de campañas para conocer el local y consultar una reserva directamente por WhatsApp. Las tres entradas visibles son [La barra](http://localhost:4200/), [El box privado](http://localhost:4200/box) y [Eventos](http://localhost:4200/eventos).
 
 ## Vista previa en Windows
 
@@ -15,7 +15,7 @@ En una copia nueva del proyecto, ejecuta `npm.cmd ci` en esa carpeta antes de in
 
 ## Datos del negocio
 
-Edita `public/config/palatium.json` y recarga la página. El servidor local lee el archivo y entrega los datos vigentes en el HTML de cada visita. Los tres enlaces de campaña funcionan directamente y después de recargar.
+Edita `public/config/palatium.json` y recarga la página. El servidor local lee el archivo y entrega los datos vigentes en el HTML de cada visita. Los enlaces de campaña funcionan directamente y después de recargar.
 
 | Campo | Qué editar |
 | --- | --- |
@@ -25,9 +25,11 @@ Edita `public/config/palatium.json` y recarga la página. El servidor local lee 
 | `city`, `address`, `mapUrl` | Ciudad, dirección y enlace al mapa. `mapEmbedUrl` define el mapa interactivo y `hoursText` indica el horario de apertura. |
 | `menu`, `menuNote` | Categorías, productos y precios en soles. Pon `confirmed` en `true` para mostrar un producto confirmado. Un precio pendiente se representa con `null`. |
 | `box` | Capacidad, qué incluye el box y condiciones del local. Actualiza precio, adelanto o consumo mínimo en el texto de condiciones cuando estén confirmados. |
-| `events` | Agenda. Cada fiesta incluye `confirmed`, `title`, `date` (AAAA-MM-DD), `starts`, `ends`, `description`, `entry` e `image` (ruta de la imagen del anuncio). La campaña elige el siguiente viernes confirmado y vigente en Ica. |
+| `events` | Agenda. Cada fiesta incluye `confirmed`, `title`, `date` (AAAA-MM-DD), `starts` y `ends` (HH:mm), `description`, `entry` e `image`. Puedes añadir la temática en `theme`, una frase de brindis en `toast` y la descripción de la foto en `imageAlt`. |
 
-Las fotos originales y el boceto se conservan en `material-palatium/`. Las imágenes web y fuentes se sirven desde `public/`. Las portadas son escenas editoriales del boceto. Las fotos de los ambientes muestran el local real y llevan texto alternativo o pie de foto.
+La página `/eventos` elige la fiesta confirmada más próxima de cualquier día de la semana. Los dos botones de WhatsApp incluyen su nombre y fecha. Si el cierre es de madrugada, escribe la hora del día siguiente en `ends`. Si aún se desconoce, usa `null` para mostrar solo el inicio y retirar el anuncio al cambiar el día en Ica. Cuando no haya fiestas vigentes, la página permite consultar próximas fechas.
+
+Las fotos originales y el boceto se conservan en `material-palatium/`. Las imágenes web y fuentes se sirven desde `public/`. Las portadas son escenas editoriales. La campaña de fin de año usa una imagen generada con una modelo ficticia. Las fotos de los ambientes muestran el local real y llevan texto alternativo o pie de foto.
 
 ## Compilación y pruebas
 
@@ -37,7 +39,9 @@ npm.cmd test
 npm.cmd run test:e2e
 ```
 
-La compilación comprueba los tipos, empaqueta el CSS y el TypeScript y genera tres documentos en `dist/palatium/browser/` (`index.html`, `box/index.html` y `viernes/index.html`). Cada documento contiene el titular, la carta, los ambientes, los datos del local y los enlaces de reserva. El navegador usa JavaScript para el menú, la medición y la atribución del anuncio.
+La compilación comprueba los tipos, empaqueta el CSS y el TypeScript y genera cuatro documentos en `dist/palatium/browser/` (`index.html`, `box/index.html`, `eventos/index.html` y `viernes/index.html`). Cada documento contiene el titular, la carta, los ambientes, los datos del local y los enlaces de reserva. El navegador usa JavaScript para el menú, la medición y la atribución del anuncio.
+
+[Los viernes](http://localhost:4200/viernes) sigue disponible por enlace directo y solo muestra fiestas confirmadas para viernes. Mientras tenga `directOnly: true` en `src/app/campaigns.ts`, queda fuera de los menús, los indicadores de portada y el mapa del sitio, con la etiqueta `noindex`. Si el alojamiento conservó la redirección anterior de `/viernes` a `/eventos`, retírala al publicar.
 
 En un alojamiento de archivos estáticos, vuelve a compilar y publicar al editar la configuración y al vencer una fiesta anunciada. El servidor que arranca con `npm.cmd start` calcula el evento vigente en cada petición usando la hora de Ica.
 

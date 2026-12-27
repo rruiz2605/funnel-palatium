@@ -4,7 +4,7 @@ import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
-import { campaigns, renderPage } from '../dist/palatium/render.mjs';
+import { campaigns, visibleCampaigns, renderPage } from '../dist/palatium/render.mjs';
 import { configPath, publicRoot, robots, siteOrigin, sitemap } from './site.mjs';
 
 const compress = promisify(gzip);
@@ -73,7 +73,8 @@ export async function startPreview({ port = 4200, configFile = configPath, now, 
       } catch {
         return await send(req, res, 'text/plain', 'Ruta no válida.', 400);
       }
-      const campaign = campaigns.find(page => page.path === (pathname.replace(/(?:\/index\.html|\/+)+$/, '') || '/'));
+      const path = pathname.replace(/(?:\/index\.html|\/+)+$/, '') || '/';
+      const campaign = campaigns.find(page => page.path === path);
       if (campaign && pathname !== campaign.path) {
         res.writeHead(308, { Location: campaign.path + url.search }).end();
         return;
@@ -89,7 +90,7 @@ export async function startPreview({ port = 4200, configFile = configPath, now, 
         }
         if (pathname === '/config/palatium.json') return await send(req, res, 'application/json', JSON.stringify(config));
         if (pathname === '/robots.txt') return await send(req, res, 'text/plain', robots(origin));
-        if (origin) return await send(req, res, 'application/xml', sitemap(campaigns, origin));
+        if (origin) return await send(req, res, 'application/xml', sitemap(visibleCampaigns, origin));
       } else if (await asset(req, res, pathname)) return;
       await send(req, res, 'text/plain', 'Página no encontrada.', 404);
     } catch (err) {
